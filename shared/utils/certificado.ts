@@ -18,6 +18,23 @@ export const CERTIFICADOS: Record<string, { pilar: string; logro: string; correo
       'Ya tienes herramientas para cuidarte a ti mismo(a) mientras cuidas a distancia.',
       'Pon en práctica el ejercicio que descargaste en PDF meditando y escribiendo, idealmente a mano, tus pensamientos.',
     ],
-    siguiente: 'En pocos días te daremos noticias sobre el tercer pilar: SOSTENER.',
+    siguiente: 'Ya puedes continuar con el tercer pilar: SOSTENER.',
+  },
+  // PROVISIONAL (25 nov 2026): textos armados con el de la tarjeta hasta que el cliente envíe los suyos.
+  sostener: { pilar: 'SOSTENER', logro: 'Ahora sabes manejar tus emociones para continuar cuidando.',
+    correo: [
+      'Has completado el tercer contenido de la Primera Temporada: SOSTENER.',
+      'Ya tienes herramientas para manejar tus emociones y continuar cuidando a distancia.',
+      'Pon en práctica el ejercicio que descargaste en PDF meditando y escribiendo, idealmente a mano, tus pensamientos.',
+    ],
+    siguiente: 'Ya puedes continuar con el cuarto pilar: ALIVIAR.',
+  },
+  aliviar: { pilar: 'ALIVIAR', logro: 'Ahora sabes darle espacio a la vida mientras cuidas a distancia.',
+    correo: [
+      'Has completado el cuarto contenido de la Primera Temporada: ALIVIAR.',
+      'Con este pilar terminas la Primera Temporada de C.A.S.A.: ya sabes darle espacio a la vida mientras cuidas a distancia.',
+      'Pon en práctica el ejercicio que descargaste en PDF meditando y escribiendo, idealmente a mano, tus pensamientos.',
+    ],
+    siguiente: 'Muy pronto te daremos noticias sobre la Segunda Temporada de C.A.S.A.',
   },
 }

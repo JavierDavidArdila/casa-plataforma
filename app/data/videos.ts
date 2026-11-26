@@ -16,8 +16,8 @@ export interface VideoContenido {
 
 const ORDEN: Pilar[] = ['COMPRENDER', 'ACOMPANAR', 'SOSTENER', 'ALIVIAR']
 
-// Publicados: COMPRENDER (pedido del cliente, 5 oct 2026) y APRENDER (4 nov 2026).
-const DISPONIBLES: Pilar[] = ['COMPRENDER', 'ACOMPANAR']
+// Publicados: COMPRENDER (5 oct 2026), APRENDER (4 nov 2026), SOSTENER y ALIVIAR (25 nov 2026).
+const DISPONIBLES: Pilar[] = ['COMPRENDER', 'ACOMPANAR', 'SOSTENER', 'ALIVIAR']
 
 const TEXTOS: Record<Pilar, string> = {
   COMPRENDER: 'Aquí entenderás mejor tu realidad y tus límites. Luego descarga el material de apoyo para poner todo en práctica.',
