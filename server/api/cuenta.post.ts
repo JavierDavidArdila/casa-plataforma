@@ -14,12 +14,6 @@ interface CloudflareEnv {
 
 export default defineEventHandler(async (event) => {
   const body = await readBody<{ password?: string }>(event)
-  if (!body?.password || !claveValida(body.password)) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'La contraseña debe tener al menos 8 caracteres, con mayúscula, minúscula, número y un carácter especial',
-    })
-  }
 
   const env = event.context.cloudflare?.env as CloudflareEnv | undefined
   if (!env?.DB) throw createError({ statusCode: 500, statusMessage: 'Base de datos no disponible' })
@@ -28,10 +22,20 @@ export default defineEventHandler(async (event) => {
   const usuario = await obtenerUsuarioDeSesion(env.DB, token)
   if (!usuario) throw createError({ statusCode: 401, statusMessage: 'Sesión no encontrada, vuelve a empezar el cuestionario' })
 
-  const { hash, salt } = await hashPassword(body.password)
-  await env.DB.prepare('UPDATE usuarios SET password_hash = ?, password_salt = ? WHERE id = ?')
-    .bind(hash, salt, usuario.id)
-    .run()
+  // Quien entró con Google/Facebook/Apple no necesita contraseña: inicia sesión con ese proveedor.
+  const conProveedor = Boolean(usuario.proveedor_login)
+  if (body?.password || !conProveedor) {
+    if (!body?.password || !claveValida(body.password)) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: 'La contraseña debe tener al menos 8 caracteres, con mayúscula, minúscula, número y un carácter especial',
+      })
+    }
+    const { hash, salt } = await hashPassword(body.password)
+    await env.DB.prepare('UPDATE usuarios SET password_hash = ?, password_salt = ? WHERE id = ?')
+      .bind(hash, salt, usuario.id)
+      .run()
+  }
 
   // Cupo gratuito: la condición va dentro del UPDATE para que dos registros simultáneos
   // no sobrepasen el cupo.

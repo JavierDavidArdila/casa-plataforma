@@ -5,6 +5,8 @@ export interface EstadoSesion {
   nombre?: string
   apellido?: string
   tieneCuenta?: boolean
+  proveedor?: string | null
+  perfilCompleto?: boolean
   tipoAcceso?: 'prensa' | 'invitado' | null
   venceEn?: string | null
   opinionesEnviadas?: string[]

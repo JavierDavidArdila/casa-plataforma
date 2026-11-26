@@ -54,6 +54,8 @@ async function entrarClave() {
   <div class="flex flex-col items-center gap-[50px] px-[30px] py-[30px]">
     <h1 class="titulo-seccion">Iniciar sesión</h1>
 
+    <LoginSocial separador="o con tu usuario y contraseña" />
+
     <form class="flex w-full max-w-[497px] flex-col items-center gap-[50px]" @submit.prevent="entrar">
       <div class="flex w-full flex-col gap-[10px]">
         <label class="flex flex-col gap-[10px]">
