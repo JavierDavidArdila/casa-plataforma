@@ -8,6 +8,7 @@ import { enviarRecuperacionClave } from '../utils/correo'
 interface CloudflareEnv {
   DB: D1Database
   EMAIL?: SendEmail
+  RESEND_API_KEY?: string
 }
 
 const VIGENCIA_MINUTOS = 60
@@ -42,7 +43,7 @@ export default defineEventHandler(async (event) => {
         .run()
 
       const sitioUrl = String(useRuntimeConfig(event).public.siteUrl).replace(/\/$/, '')
-      await enviarRecuperacionClave(env.EMAIL, {
+      await enviarRecuperacionClave(env, {
         para: usuario.email,
         nombre: usuario.nombre ?? '',
         enlace: `${sitioUrl}/restablecer-clave?token=${token}`,

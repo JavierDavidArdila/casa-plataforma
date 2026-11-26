@@ -74,7 +74,7 @@ const videosTemporada1 = VIDEOS.map((video, i) => ({
       <div class="order-2 flex min-w-0 flex-col items-start gap-[14px] py-2 text-[16px] text-[var(--color-gris-dk)] [line-height:1.3]">
         <h1 class="text-[36px] font-bold leading-none text-[var(--color-secundario)]">Bienvenidos a C.A.S.A.</h1>
         <p class="font-bold">Tu C.A.S.A. está abierta y te da la bienvenida a su primera temporada.</p>
-        <p>C.A.S.A. es el primer Programa de Bienestar para cuidadores a distancia para hispanos.</p>
+        <p>C.A.S.A. el primer Programa de Bienestar para cuidadores hispanos a la distancia</p>
         <p>
           Aprenderás herramientas prácticas para tu autocuidado, estés donde estés, con nuestra metodología basada en
           cuatro pilares de la Psicología del cuidado: Comprender, Aprender, Sostener y Aliviar.

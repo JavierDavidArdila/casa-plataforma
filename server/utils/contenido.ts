@@ -2,7 +2,7 @@ import type { H3Event } from 'h3'
 import { COOKIE_SESION, obtenerUsuarioDeSesion } from './auth'
 
 // Contenidos publicados (mismo criterio que `disponible` en app/data/videos.ts).
-export const CONTENIDOS_DISPONIBLES = ['comprender'] as const
+export const CONTENIDOS_DISPONIBLES = ['comprender', 'aprender'] as const
 
 export interface EnvContenido {
   DB: D1Database

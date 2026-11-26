@@ -1,21 +1,58 @@
 import { CERTIFICADOS } from '#shared/utils/certificado'
 
-// Correos transaccionales con Cloudflare Email Service (binding `EMAIL` en wrangler.jsonc).
-// Requiere que el dominio casacuidadoadistancia.com esté habilitado en Email Sending; mientras
-// no lo esté, el envío falla y se registra en el log sin bloquear al usuario.
+// Correos transaccionales. Con el secreto RESEND_API_KEY salen por Resend (el dominio
+// casacuidadoadistancia.com ya tiene sus registros DNS); sin él, se intenta el binding `EMAIL`
+// de Cloudflare Email Service, que solo funciona si el dominio está habilitado allí.
+// Si el envío falla, se registra en el log sin bloquear al usuario.
 const REMITENTE = { email: 'casa@casacuidadoadistancia.com', name: 'C.A.S.A. — Del Cuidado a Distancia' }
 const RESPONDER_A = 'fernando@ahorasoypapademispapas.com'
+
+export interface EnvCorreo {
+  EMAIL?: SendEmail
+  RESEND_API_KEY?: string
+}
+
+interface Mensaje {
+  to: string
+  cc?: string
+  replyTo: string
+  subject: string
+  html: string
+  text: string
+}
+
+async function enviar(env: EnvCorreo, m: Mensaje) {
+  if (env.RESEND_API_KEY) {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: `${REMITENTE.name} <${REMITENTE.email}>`,
+        to: [m.to],
+        cc: m.cc ? [m.cc] : undefined,
+        reply_to: m.replyTo,
+        subject: m.subject,
+        html: m.html,
+        text: m.text,
+      }),
+    })
+    if (!r.ok) throw new Error(`Resend respondió ${r.status}: ${await r.text()}`)
+    return
+  }
+  if (!env.EMAIL) throw new Error('No hay RESEND_API_KEY ni binding EMAIL')
+  await env.EMAIL.send({ from: REMITENTE, ...m })
+}
 
 function escapar(texto: string) {
   return texto.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 }
 
 export async function enviarFelicitacionContenido(
-  email: SendEmail | undefined,
+  env: EnvCorreo,
   datos: { para: string; nombre: string; slug: string; sitioUrl: string }
 ): Promise<boolean> {
   const certificado = CERTIFICADOS[datos.slug]
-  if (!email || !certificado) return false
+  if (!certificado) return false
 
   const enlace = `${datos.sitioUrl.replace(/\/$/, '')}/certificado/${datos.slug}`
   const nombre = escapar(datos.nombre || 'Hola')
@@ -50,9 +87,8 @@ ${certificado.correo.map((p) => `<p style="font-size:16px;line-height:1.5;margin
 </td></tr></table></body></html>`
 
   try {
-    await email.send({
+    await enviar(env, {
       to: datos.para,
-      from: REMITENTE,
       cc: RESPONDER_A,
       replyTo: RESPONDER_A,
       subject: `¡Felicitaciones! Terminaste ${certificado.pilar} en C.A.S.A.`,
@@ -67,11 +103,9 @@ ${certificado.correo.map((p) => `<p style="font-size:16px;line-height:1.5;margin
 }
 
 export async function enviarRecuperacionClave(
-  email: SendEmail | undefined,
+  env: EnvCorreo,
   datos: { para: string; nombre: string; enlace: string; sitioUrl: string; usuario: string }
 ): Promise<boolean> {
-  if (!email) return false
-
   const nombre = escapar(datos.nombre || 'Hola')
   const texto = [
     `Hola, ${datos.nombre || ''}`.trim(),
@@ -105,9 +139,8 @@ export async function enviarRecuperacionClave(
 </td></tr></table></body></html>`
 
   try {
-    await email.send({
+    await enviar(env, {
       to: datos.para,
-      from: REMITENTE,
       replyTo: RESPONDER_A,
       subject: 'Cambia tu contraseña de C.A.S.A.',
       html,

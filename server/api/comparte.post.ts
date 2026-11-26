@@ -10,6 +10,7 @@ import { enviarFelicitacionContenido } from '../utils/correo'
 interface CloudflareEnv {
   DB: D1Database
   EMAIL?: SendEmail
+  RESEND_API_KEY?: string
 }
 
 interface CuerpoComparte {
@@ -52,7 +53,7 @@ export default defineEventHandler(async (event) => {
         .bind(usuario.id, video)
         .first<{ correo_enviado_en: string | null }>()
       if (!progreso?.correo_enviado_en && usuario.email) {
-        correoEnviado = await enviarFelicitacionContenido(env.EMAIL, {
+        correoEnviado = await enviarFelicitacionContenido(env, {
           para: String(usuario.email),
           nombre: String(usuario.nombre ?? ''),
           slug: video,
