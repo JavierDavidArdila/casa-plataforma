@@ -12,6 +12,8 @@ withDefaults(
     bloqueado?: boolean
     /** Sin enlace todavía: el botón se muestra deshabilitado. */
     deshabilitado?: boolean
+    /** Muestra la imagen completa en 16:9 (sin recortar arriba ni abajo) en vez de 200px de alto. */
+    completa?: boolean
   }>(),
   { textoBoton: 'Ver video', imagen: '/images/figma/video-card.png' }
 )
@@ -19,7 +21,7 @@ withDefaults(
 
 <template>
   <div class="flex w-full flex-col items-center">
-    <div class="relative h-[200px] w-full">
+    <div class="relative w-full" :class="completa ? 'aspect-video' : 'h-[200px]'">
       <NuxtLink v-if="to" :to="to" class="block size-full" tabindex="-1" aria-hidden="true">
         <img :src="imagen" :alt="titulo" class="size-full rounded-t-[30px] object-cover" loading="lazy" />
       </NuxtLink>
