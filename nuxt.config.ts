@@ -16,11 +16,10 @@ export default defineNuxtConfig({
     },
   },
 
-  // Deshabilitadas por ahora (pedido del cliente, 5 oct 2026): el listado de Contenidos y Quiénes Somos.
-  // Solo queda abierto el contenido COMPRENDER (/contenidos/comprender).
+  // El listado de Contenidos sigue deshabilitado (pedido del cliente, 5 oct 2026).
+  // Quiénes Somos volvió al menú el 1 dic 2026 (Word del 28 nov).
   routeRules: {
     '/contenidos': { redirect: { to: '/', statusCode: 302 } },
-    '/quienes-somos': { redirect: { to: '/', statusCode: 302 } },
   },
 
   nitro: {

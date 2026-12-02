@@ -20,7 +20,8 @@ const redes = [
       </div>
       <div class="flex w-[272px] max-w-full flex-col gap-[15px] text-[12px]">
         <p class="font-bold text-[var(--color-secundario)]">Legal</p>
-        <a href="#" class="hover:underline">Términos y condiciones</a>
+        <NuxtLink to="/terminos-y-condiciones" class="hover:underline">Términos y condiciones</NuxtLink>
+        <NuxtLink to="/preguntas-frecuentes" class="hover:underline">Preguntas frecuentes</NuxtLink>
       </div>
     </div>
 

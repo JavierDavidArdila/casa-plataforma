@@ -43,3 +43,35 @@ export const PERSONAS_CUIDADAS = [
 ]
 
 export const ANIOS_1_A_50 = Array.from({ length: 50 }, (_, i) => String(i + 1))
+
+// Indicativos para el celular de los referidos (reunión del 25 nov 2026: "selector de país junto al
+// celular"). Primero los países de residencia del programa, luego Latinoamérica y otros frecuentes.
+export const INDICATIVOS: { pais: string; codigo: string; bandera: string }[] = [
+  { pais: 'Estados Unidos', codigo: '+1', bandera: '🇺🇸' },
+  { pais: 'Canadá', codigo: '+1', bandera: '🇨🇦' },
+  { pais: 'Colombia', codigo: '+57', bandera: '🇨🇴' },
+  { pais: 'Argentina', codigo: '+54', bandera: '🇦🇷' },
+  { pais: 'Belice', codigo: '+501', bandera: '🇧🇿' },
+  { pais: 'Bolivia', codigo: '+591', bandera: '🇧🇴' },
+  { pais: 'Brasil', codigo: '+55', bandera: '🇧🇷' },
+  { pais: 'Chile', codigo: '+56', bandera: '🇨🇱' },
+  { pais: 'Costa Rica', codigo: '+506', bandera: '🇨🇷' },
+  { pais: 'Cuba', codigo: '+53', bandera: '🇨🇺' },
+  { pais: 'Ecuador', codigo: '+593', bandera: '🇪🇨' },
+  { pais: 'El Salvador', codigo: '+503', bandera: '🇸🇻' },
+  { pais: 'España', codigo: '+34', bandera: '🇪🇸' },
+  { pais: 'Guatemala', codigo: '+502', bandera: '🇬🇹' },
+  { pais: 'Guyana', codigo: '+592', bandera: '🇬🇾' },
+  { pais: 'Honduras', codigo: '+504', bandera: '🇭🇳' },
+  { pais: 'México', codigo: '+52', bandera: '🇲🇽' },
+  { pais: 'Nicaragua', codigo: '+505', bandera: '🇳🇮' },
+  { pais: 'Panamá', codigo: '+507', bandera: '🇵🇦' },
+  { pais: 'Paraguay', codigo: '+595', bandera: '🇵🇾' },
+  { pais: 'Perú', codigo: '+51', bandera: '🇵🇪' },
+  { pais: 'Puerto Rico', codigo: '+1', bandera: '🇵🇷' },
+  { pais: 'República Dominicana', codigo: '+1', bandera: '🇩🇴' },
+  { pais: 'Surinam', codigo: '+597', bandera: '🇸🇷' },
+  { pais: 'Uruguay', codigo: '+598', bandera: '🇺🇾' },
+  { pais: 'Venezuela', codigo: '+58', bandera: '🇻🇪' },
+  { pais: 'Otro país', codigo: '', bandera: '🌐' },
+]

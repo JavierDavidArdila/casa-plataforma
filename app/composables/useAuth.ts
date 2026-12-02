@@ -11,6 +11,8 @@ export interface EstadoSesion {
   venceEn?: string | null
   opinionesEnviadas?: string[]
   referidosEnviados?: boolean
+  /** Entró en el cupo gratis de los primeros 100 inscritos. */
+  primeros100?: boolean
 }
 
 export function useAuth() {

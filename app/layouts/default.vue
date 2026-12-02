@@ -39,5 +39,6 @@ watch(
       </main>
       <AppFooter />
     </div>
+    <AvisoCookies />
   </div>
 </template>

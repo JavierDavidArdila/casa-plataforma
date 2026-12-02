@@ -47,13 +47,13 @@ async function guardar() {
 
     <form v-else class="flex w-full max-w-[497px] flex-col items-center gap-[30px]" @submit.prevent="guardar">
       <div class="flex w-full flex-col gap-[25px]">
-        <input v-model="password" type="password" required autocomplete="new-password" placeholder="Contraseña nueva" aria-label="Contraseña nueva" class="campo-casa" />
+        <CampoClave v-model="password" required autocomplete="new-password" placeholder="Contraseña nueva" aria-label="Contraseña nueva" />
         <ul class="flex flex-col gap-1 px-2 text-[14px]" aria-label="Condiciones de la contraseña">
           <li v-for="regla in reglas" :key="regla.id" :class="regla.ok ? 'text-[#2f9e5b]' : 'text-[var(--color-gris-dk)]'">
             {{ regla.ok ? '✓' : '•' }} {{ regla.texto }}
           </li>
         </ul>
-        <input v-model="confirmar" type="password" required autocomplete="new-password" placeholder="Confirmar contraseña" aria-label="Confirmar contraseña" class="campo-casa" />
+        <CampoClave v-model="confirmar" required autocomplete="new-password" placeholder="Confirmar contraseña" aria-label="Confirmar contraseña" />
         <p v-if="error" class="text-[14px] font-semibold text-[var(--color-gris-dk)]">{{ error }}</p>
       </div>
       <BotonCasa type="submit" :disabled="enviando">{{ enviando ? 'Guardando...' : 'Guardar y entrar' }}</BotonCasa>

@@ -20,6 +20,11 @@ useSeoPagina({ title: `${video.titulo} — Contenidos — C.A.S.A.`, description
 const { sesion, cargarSesion } = useAuth()
 const verificando = ref(true)
 
+// ALIVIAR se desbloquea compartiendo C.A.S.A. con tres personas (invitados y prensa no lo necesitan).
+const bloqueadoPorReferidos = computed(() => slug === 'aliviar' && !sesion.value.referidosEnviados && !sesion.value.tipoAcceso)
+// Aviso en el contenido anterior al que pide referidos (reunión del 25 nov 2026).
+const avisoReferidos = computed(() => !sesion.value.tipoAcceso && !sesion.value.referidosEnviados && (slug === 'aprender' || slug === 'sostener'))
+
 onMounted(async () => {
   await cargarSesion()
   verificando.value = false
@@ -29,6 +34,7 @@ onMounted(async () => {
     await navigateTo(sesion.value.autenticado ? '/pago' : '/registrarse')
     return
   }
+  if (bloqueadoPorReferidos.value) return
   try {
     const p = await $fetch<{ visto: boolean; guia: boolean; preguntas: boolean; correoEnviado: boolean }>(`/api/contenido/${slug}/progreso`)
     visto.value = p.visto
@@ -60,8 +66,20 @@ function alFallarVideo() {
   visto.value = true
 }
 
-function alDescargarGuia() {
-  guiaDescargada.value = true
+const descargandoGuia = ref(false)
+const errorGuia = ref<string | null>(null)
+
+async function descargarGuia() {
+  descargandoGuia.value = true
+  errorGuia.value = null
+  try {
+    await descargarArchivo(urlGuia, `CASA-${slug}-guia.pdf`)
+    guiaDescargada.value = true
+  } catch (e) {
+    errorGuia.value = (e as Error).message
+  } finally {
+    descargandoGuia.value = false
+  }
 }
 
 // Invitados y prensa: opinión por video (¿te gustó? + mensaje) en lugar de "Comparte".
@@ -127,7 +145,16 @@ async function enviarOpinion() {
 </script>
 
 <template>
-  <div v-if="!verificando && sesion.suscrito">
+  <div v-if="!verificando && sesion.suscrito && bloqueadoPorReferidos" class="flex flex-col items-center gap-[20px] px-[30px] py-[60px] text-center">
+    <p class="titulo-seccion">{{ video!.numero }}</p>
+    <h1 class="text-[36px] font-bold leading-none text-[var(--color-secundario)]">🔒 {{ video!.titulo }}</h1>
+    <p class="max-w-[520px] text-[16px] text-[var(--color-gris-dk)]">
+      Para desbloquear {{ video!.titulo }}, el último contenido de la Primera Temporada, comparte C.A.S.A. con tres
+      familiares o amigos que estén viviendo una situación similar.
+    </p>
+    <BotonCasa to="/referidos">Compartir con tres personas</BotonCasa>
+  </div>
+  <div v-else-if="!verificando && sesion.suscrito">
     <div class="grid gap-[30px] p-[30px] lg:grid-cols-[minmax(0,634px)_minmax(0,405px)] lg:justify-between">
       <div class="flex flex-col gap-[20px]">
         <div class="relative overflow-hidden rounded-[30px] bg-black">
@@ -145,9 +172,6 @@ async function enviarOpinion() {
             El video estará disponible muy pronto. Mientras tanto, puedes descargar la guía.
           </p>
         </div>
-        <div class="flex h-[95px] items-center justify-center rounded-[30px] bg-white text-[16px] font-semibold text-[var(--color-gris-dk)]">
-          Patrocinio
-        </div>
       </div>
 
       <div class="flex flex-col items-start gap-[20px]">
@@ -163,8 +187,9 @@ async function enviarOpinion() {
             <span :class="guiaDescargada ? 'font-bold text-[var(--color-secundario)]' : visto ? 'font-bold' : 'text-[var(--color-gris-md)]'">
               {{ guiaDescargada ? '✓' : '2.' }} Descarga la guía y haz el ejercicio
             </span>
-            <BotonCasa v-if="visto" :href="urlGuia" @click="alDescargarGuia">Descargar PDF</BotonCasa>
+            <BotonCasa v-if="visto" :disabled="descargandoGuia" @click="descargarGuia">{{ descargandoGuia ? 'Descargando...' : 'Descargar PDF' }}</BotonCasa>
             <BotonCasa v-else disabled>Descargar PDF</BotonCasa>
+            <p v-if="errorGuia" class="text-[14px] font-semibold text-[var(--color-gris-dk)]">{{ errorGuia }}</p>
           </li>
           <li>
             <span :class="enviado ? 'font-bold text-[var(--color-secundario)]' : guiaDescargada ? 'font-bold' : 'text-[var(--color-gris-md)]'">
@@ -181,11 +206,15 @@ async function enviarOpinion() {
         <p class="text-[16px] text-[var(--color-gris-dk)]">Antes de cerrar con Aliviar, comparte C.A.S.A. con tres familiares o amigos.</p>
         <BotonCasa to="/referidos">Compartir con tres personas</BotonCasa>
       </div>
-      <div v-else-if="siguiente" class="flex items-center gap-[25px] self-start rounded-[30px] bg-white p-[30px]">
-        <img src="/images/figma/video-card.png" alt="" class="h-[147px] w-[251px] shrink-0 rounded-[20px] object-cover" />
+      <div v-else-if="siguiente" class="flex flex-col items-start gap-[25px] self-start rounded-[30px] bg-white p-[30px] sm:flex-row sm:items-center">
+        <img :src="siguiente.imagen ?? '/images/figma/video-card.png'" :alt="siguiente.titulo" class="aspect-video w-[251px] shrink-0 rounded-[20px] object-cover" />
         <div class="flex flex-col items-start gap-[10px]">
           <p class="text-[16px] leading-none text-[var(--color-gris-dk)]">Próximo contenido</p>
           <p class="text-[24px] font-bold leading-none text-[var(--color-gris-dk)]">{{ siguiente.titulo }}</p>
+          <p v-if="avisoReferidos" class="text-[14px] text-[var(--color-gris-dk)] [line-height:1.3]">
+            <strong>Importante:</strong> al terminar SOSTENER te pediremos compartir C.A.S.A. con tres personas para
+            desbloquear ALIVIAR, el último contenido.
+          </p>
           <BotonCasa v-if="siguiente.disponible" :to="`/contenidos/${siguiente.slug}`">Ver video</BotonCasa>
           <BotonCasa v-else disabled>Pronto {{ siguiente.titulo.toUpperCase() }}</BotonCasa>
         </div>

@@ -12,7 +12,8 @@ withDefaults(
     bloqueado?: boolean
     /** Sin enlace todavía: el botón se muestra deshabilitado. */
     deshabilitado?: boolean
-    /** Muestra la imagen completa en 16:9 (sin recortar arriba ni abajo) en vez de 200px de alto. */
+    /** Muestra la imagen en 16:9 en vez de 200px de alto. Si la foto no es 16:9, se recorta
+     *  solo un poco y desde arriba (las caras quedan; antes la de prensa salía "descabezada"). */
     completa?: boolean
   }>(),
   { textoBoton: 'Ver video', imagen: '/images/figma/video-card.png' }
@@ -23,12 +24,12 @@ withDefaults(
   <div class="flex w-full flex-col items-center">
     <div class="relative w-full" :class="completa ? 'aspect-video' : 'h-[200px]'">
       <NuxtLink v-if="to" :to="to" class="block size-full" tabindex="-1" aria-hidden="true">
-        <img :src="imagen" :alt="titulo" class="size-full rounded-t-[30px] object-cover" loading="lazy" />
+        <img :src="imagen" :alt="titulo" class="size-full rounded-t-[30px] object-cover" :class="completa ? 'object-[50%_20%]' : ''" loading="lazy" />
       </NuxtLink>
       <a v-else-if="href && !deshabilitado" :href="href" class="block size-full" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-        <img :src="imagen" :alt="titulo" class="size-full rounded-t-[30px] object-cover" loading="lazy" />
+        <img :src="imagen" :alt="titulo" class="size-full rounded-t-[30px] object-cover" :class="completa ? 'object-[50%_20%]' : ''" loading="lazy" />
       </a>
-      <img v-else :src="imagen" :alt="titulo" class="size-full rounded-t-[30px] object-cover" loading="lazy" />
+      <img v-else :src="imagen" :alt="titulo" class="size-full rounded-t-[30px] object-cover" :class="completa ? 'object-[50%_20%]' : ''" loading="lazy" />
       <span
         v-if="bloqueado"
         class="absolute right-3 top-3 rounded-full bg-black/60 px-2 py-1 text-[10px] font-semibold text-white"

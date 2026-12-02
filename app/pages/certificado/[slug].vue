@@ -26,15 +26,24 @@ onMounted(async () => {
 
 const nombreCompleto = computed(() => [sesion.value.nombre, sesion.value.apellido].filter(Boolean).join(' '))
 
-function imprimir() {
-  window.print()
+// Descarga directa del PDF (pedido del 25 nov 2026). Si algo falla, queda la impresión del navegador.
+const generando = ref(false)
+async function descargar() {
+  generando.value = true
+  try {
+    await descargarCertificadoPdf(nombreCompleto.value, certificado!.pilar, certificado!.logro, `Certificado-CASA-${certificado!.pilar}.pdf`)
+  } catch {
+    window.print()
+  } finally {
+    generando.value = false
+  }
 }
 </script>
 
 <template>
   <div v-if="listo" class="certificado-pagina flex min-h-screen flex-col items-center gap-[20px] bg-[var(--color-fondo)] p-[20px]">
-    <div class="no-imprimir flex gap-[12px]">
-      <BotonCasa sin-flecha @click="imprimir">Descargar / imprimir</BotonCasa>
+    <div class="no-imprimir flex flex-wrap justify-center gap-[12px]">
+      <BotonCasa sin-flecha :disabled="generando" @click="descargar">{{ generando ? 'Generando PDF...' : 'Descargar certificado (PDF)' }}</BotonCasa>
       <BotonCasa to="/">Ir al inicio</BotonCasa>
     </div>
 

@@ -65,7 +65,7 @@ async function entrarClave() {
 
         <label class="mt-[10px] flex flex-col gap-[10px]">
           <span class="etiqueta-casa">Contraseña</span>
-          <input v-model="password" type="password" required placeholder="Tu contraseña" class="campo-casa" />
+          <CampoClave v-model="password" required placeholder="Tu contraseña" />
         </label>
 
         <div class="flex justify-end">

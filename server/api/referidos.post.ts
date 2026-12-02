@@ -1,5 +1,8 @@
-// Formulario de referidos (al terminar SOSTENER): quién refiere, tres referidos y cómo llegó a C.A.S.A.
-// Todos los campos son obligatorios. Solo se guardan; no se envía ningún correo a los referidos.
+// Formulario de referidos (al terminar SOSTENER): tres referidos y cómo llegó a C.A.S.A.
+// Desde el 1 dic 2026 (reunión del 25 nov) ya no se piden nombre, apellido ni países de quien
+// refiere: se toman de su registro. Los tres referidos son obligatorios, el celular lleva
+// indicativo y hay que aceptar el tratamiento de datos. A los primeros 100 no se les pregunta
+// cómo llegaron: se sabe por `acceso_gratis`. Solo se guardan; no se envía correo a los referidos.
 // Un usuario tiene un solo envío: si vuelve a enviar, reemplaza el anterior.
 
 import { pareceCodigoAcceso, formatearCodigoAcceso, normalizarCodigoAcceso } from '../../shared/utils/codigo-acceso'
@@ -17,13 +20,10 @@ interface Persona {
 }
 
 interface CuerpoReferidos {
-  nombre?: string
-  apellido?: string
-  paisOrigen?: string
-  paisResidencia?: string
   referidos?: Persona[]
   comoLlegaste?: string
   clave?: string
+  aceptaDatos?: boolean
 }
 
 const limpio = (v: unknown, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
@@ -41,11 +41,14 @@ export default defineEventHandler(async (event) => {
 
   const faltan = createError({ statusCode: 400, statusMessage: 'Todos los campos son obligatorios' })
 
-  const nombre = limpio(body?.nombre)
-  const apellido = limpio(body?.apellido)
-  const paisOrigen = limpio(body?.paisOrigen)
-  const paisResidencia = limpio(body?.paisResidencia)
-  if (!nombre || !apellido || !paisOrigen || !paisResidencia) throw faltan
+  const nombre = limpio(usuario.nombre)
+  const apellido = limpio(usuario.apellido)
+  const paisOrigen = limpio(usuario.pais_origen) || null
+  const paisResidencia = limpio(usuario.pais_residencia) || null
+
+  if (body?.aceptaDatos !== true) {
+    throw createError({ statusCode: 400, statusMessage: 'Para enviar, acepta el tratamiento de los datos de tus referidos.' })
+  }
 
   const lista = Array.isArray(body?.referidos) ? body.referidos : []
   if (lista.length !== 3) throw faltan
@@ -55,17 +58,26 @@ export default defineEventHandler(async (event) => {
     email: limpio(p?.email).toLowerCase(),
     celular: limpio(p?.celular, 40),
   }))
-  if (referidos.some((r) => !r.nombre || !r.apellido || !r.email || !r.celular)) throw faltan
+  if (referidos.some((r) => !r.nombre || !r.apellido || !r.email || !r.celular)) {
+    throw createError({ statusCode: 400, statusMessage: 'Completa los datos de tus tres referidos.' })
+  }
+  // Celular con indicativo: "+57 3001234567" (o sin "+" si eligieron "Otro país"), mínimo 7 dígitos.
+  if (referidos.some((r) => r.celular.replace(/\D/g, '').length < 7)) {
+    throw createError({ statusCode: 400, statusMessage: 'Revisa los celulares de tus referidos.' })
+  }
+  if (new Set(referidos.map((r) => r.email)).size < 3) {
+    throw createError({ statusCode: 400, statusMessage: 'Tus tres referidos deben ser personas distintas.' })
+  }
   if (referidos.some((r) => !EMAIL.test(r.email))) {
     throw createError({ statusCode: 400, statusMessage: 'Revisa los emails de tus referidos' })
   }
 
-  const comoLlegaste = body?.comoLlegaste
+  const comoLlegaste = usuario.acceso_gratis ? 'primeros100' : body?.comoLlegaste
   if (comoLlegaste !== 'clave' && comoLlegaste !== 'primeros100') {
     throw createError({ statusCode: 400, statusMessage: 'Cuéntanos cómo llegaste a C.A.S.A.' })
   }
   let clave: string | null = null
-  if (comoLlegaste === 'clave') {
+  if (comoLlegaste === 'clave' && !usuario.acceso_gratis) {
     if (!body?.clave || !pareceCodigoAcceso(body.clave)) {
       throw createError({ statusCode: 400, statusMessage: 'La clave no es válida. Revisa que esté escrita igual que en la tarjeta.' })
     }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LIBRO, EDICION_COLOMBIA, EDICION_USA, TIENDAS_COLOMBIA, TIENDAS_LATINOAMERICA, TIENDAS_USA, TEXTO_USA, TIENDAS_EBOOK } from '~/data/libro'
+import { LIBRO, EDICION_COLOMBIA, EDICION_USA, TIENDAS_COLOMBIA, TIENDAS_LATINOAMERICA, TIENDAS_USA, TEXTO_USA, TIENDAS_EBOOK, estiloLogo } from '~/data/libro'
 
 useSeoPagina({
   title: 'Libros — C.A.S.A.',
@@ -74,7 +74,7 @@ const libros = [
               target="_blank"
               rel="noopener"
             >
-              <img :src="tienda.logo" :alt="tienda.nombre" class="max-h-12 w-auto object-contain" />
+              <img :src="tienda.logo" :alt="tienda.nombre" :style="estiloLogo(tienda)" class="object-contain" loading="lazy" />
             </component>
           </div>
           <p class="mt-[15px] text-[16px]">
@@ -90,7 +90,7 @@ const libros = [
               target="_blank"
               rel="noopener"
             >
-              <img :src="tienda.logo" :alt="tienda.nombre" class="max-h-12 w-auto object-contain" />
+              <img :src="tienda.logo" :alt="tienda.nombre" :style="estiloLogo(tienda)" class="object-contain" loading="lazy" />
             </component>
           </div>
         </div>
@@ -98,7 +98,7 @@ const libros = [
         <div class="flex flex-col items-center gap-[15px] text-center">
           <h2 class="text-[24px] font-bold leading-none text-[var(--color-primario)]">Estados Unidos y Canadá:</h2>
           <p class="text-[16px]">{{ TEXTO_USA }}</p>
-          <div class="flex flex-col items-center gap-8">
+          <div class="flex flex-wrap items-center justify-center gap-8">
             <component
               :is="tienda.url ? 'a' : 'span'"
               v-for="tienda in TIENDAS_USA"
@@ -107,7 +107,7 @@ const libros = [
               target="_blank"
               rel="noopener"
             >
-              <img :src="tienda.logo" :alt="tienda.nombre" class="max-h-10 w-auto max-w-[150px] object-contain" />
+              <img :src="tienda.logo" :alt="tienda.nombre" :style="estiloLogo(tienda)" class="object-contain" loading="lazy" />
             </component>
           </div>
         </div>
@@ -126,7 +126,7 @@ const libros = [
             target="_blank"
             rel="noopener"
           >
-            <img :src="tienda.logo" :alt="tienda.nombre" class="max-h-12 w-auto object-contain" />
+            <img :src="tienda.logo" :alt="tienda.nombre" :style="estiloLogo(tienda)" class="object-contain" loading="lazy" />
           </component>
         </div>
       </div>

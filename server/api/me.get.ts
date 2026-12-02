@@ -31,6 +31,7 @@ export default defineEventHandler(async (event) => {
     autenticado: true,
     referidosEnviados: Boolean(referidos),
     suscrito: Boolean(usuario.suscrito),
+    primeros100: Boolean(usuario.acceso_gratis),
     codigoUsuario: usuario.codigo_usuario ?? null,
     nombre: usuario.nombre,
     apellido: usuario.apellido ?? null,

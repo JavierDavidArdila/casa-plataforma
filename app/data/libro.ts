@@ -14,18 +14,37 @@ export const LIBRO = {
   comprarHref: 'https://ahorasoypapademispapas.david-ardila.workers.dev/libro#donde-comprar',
 }
 
-export const TIENDAS_COLOMBIA = [
-  { nombre: 'Librería Nacional', logo: '/images/tienda/libreria-nacional.png', url: '' },
-  { nombre: 'Panamericana', logo: '/images/tienda/panamericana.png', url: '' },
-  { nombre: 'Librería Lerner', logo: '/images/tienda/libreria-lerner.png', url: '' },
+// `proporcion` = ancho / alto del logo ya recortado (sin márgenes transparentes). Con ella cada logo
+// se dibuja con la misma área visual (ver `estiloLogo`), para que ninguno se vea más grande que otro
+// (pedido del 25 nov 2026: LibriMundi y Librería Española del mismo tamaño, todos más parejos).
+export interface Tienda {
+  nombre: string
+  logo: string
+  url: string
+  proporcion: number
+}
+
+export function estiloLogo(tienda: Tienda, area = 5200) {
+  const ancho = Math.round(Math.sqrt(area * tienda.proporcion))
+  const alto = Math.round(Math.sqrt(area / tienda.proporcion))
+  return { width: `${ancho}px`, height: `${alto}px` }
+}
+
+const BUSCALIBRE: Tienda = { nombre: 'Buscalibre', logo: '/images/tienda/buscalibre.png', url: '', proporcion: 6.65 }
+
+export const TIENDAS_COLOMBIA: Tienda[] = [
+  { nombre: 'Librería Nacional', logo: '/images/tienda/libreria-nacional.png', url: '', proporcion: 5.01 },
+  { nombre: 'Panamericana', logo: '/images/tienda/panamericana.png', url: '', proporcion: 6.14 },
+  { nombre: 'Librería Lerner', logo: '/images/tienda/libreria-lerner.png', url: '', proporcion: 2.27 },
 ]
 
 // Ecuador y resto de Latinoamérica (van en la misma columna que Colombia).
-export const TIENDAS_LATINOAMERICA = [
-  { nombre: 'LibriMundi', logo: '/images/tienda/librimundi.png', url: '' },
-  { nombre: 'Librería Española', logo: '/images/tienda/libreria-espanola.png', url: '' },
-  { nombre: 'Mr. Books', logo: '/images/tienda/mr-books.png', url: '' },
-  { nombre: 'Buscalibre', logo: '/images/tienda/buscalibre.png', url: '' },
+// Buscalibre va en el centro (reunión del 25 nov 2026).
+export const TIENDAS_LATINOAMERICA: Tienda[] = [
+  { nombre: 'LibriMundi', logo: '/images/tienda/librimundi.png', url: '', proporcion: 5.42 },
+  BUSCALIBRE,
+  { nombre: 'Librería Española', logo: '/images/tienda/libreria-espanola.png', url: '', proporcion: 2.65 },
+  { nombre: 'Mr. Books', logo: '/images/tienda/mr-books.png', url: '', proporcion: 2.46 },
 ]
 
 // Textos de cada edición (Word "Textos plataforma Web C.A.S.A.", 30 sep 2026).
@@ -51,16 +70,18 @@ export const EDICION_USA = {
 // Librerías de Estados Unidos y Canadá (logos blancos enviados por el cliente el 28 sep).
 export const TEXTO_USA = 'Ya está a la venta. Disponible en tiendas y plataformas.'
 
-export const TIENDAS_USA = [
-  { nombre: 'Amazon', logo: '/images/tienda/usa-amazon.png', url: '' },
-  { nombre: 'Barnes & Noble', logo: '/images/tienda/usa-barnes-noble.png', url: '' },
-  { nombre: 'Books-A-Million', logo: '/images/tienda/usa-books-a-million.png', url: '' },
-  { nombre: 'Bookshop.org', logo: '/images/tienda/usa-bookshop.png', url: '' },
-  { nombre: 'Walmart', logo: '/images/tienda/usa-walmart.png', url: '' },
+// Buscalibre también vende en Estados Unidos y Canadá (pedido del 25 nov 2026); va en el centro.
+export const TIENDAS_USA: Tienda[] = [
+  { nombre: 'Amazon', logo: '/images/tienda/usa-amazon.png', url: '', proporcion: 3.24 },
+  { nombre: 'Barnes & Noble', logo: '/images/tienda/usa-barnes-noble.png', url: '', proporcion: 11.57 },
+  BUSCALIBRE,
+  { nombre: 'Books-A-Million', logo: '/images/tienda/usa-books-a-million.png', url: '', proporcion: 2.68 },
+  { nombre: 'Bookshop.org', logo: '/images/tienda/usa-bookshop.png', url: '', proporcion: 6.91 },
+  { nombre: 'Walmart', logo: '/images/tienda/usa-walmart.png', url: '', proporcion: 4.04 },
 ]
 
-export const TIENDAS_EBOOK = [
-  { nombre: 'Amazon', logo: '/images/tienda/amazon.png', url: '' },
-  { nombre: 'Apple Books', logo: '/images/tienda/apple-books.png', url: '' },
-  { nombre: 'Google', logo: '/images/tienda/google.png', url: '' },
+export const TIENDAS_EBOOK: Tienda[] = [
+  { nombre: 'Amazon', logo: '/images/tienda/amazon.png', url: '', proporcion: 3.33 },
+  { nombre: 'Apple Books', logo: '/images/tienda/apple-books.png', url: '', proporcion: 1 },
+  { nombre: 'Google', logo: '/images/tienda/google.png', url: '', proporcion: 3.05 },
 ]

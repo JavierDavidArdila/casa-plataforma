@@ -3,6 +3,15 @@ type EventoEmbudo = 'pagina' | 'video_bienvenida' | 'registro_enviado' | 'regist
 
 function idVisitante() {
   try {
+    // Quien eligió "Solo necesarias" en el aviso de cookies: identificador solo para esta pestaña.
+    if (localStorage.getItem('casa-cookies') === 'necesarias') {
+      let id = sessionStorage.getItem('casa-visitante')
+      if (!id) {
+        id = crypto.randomUUID()
+        sessionStorage.setItem('casa-visitante', id)
+      }
+      return id
+    }
     let id = localStorage.getItem('casa-visitante')
     if (!id) {
       id = crypto.randomUUID()

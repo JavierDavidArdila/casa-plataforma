@@ -68,28 +68,11 @@ const videosTemporada1 = VIDEOS.map((video, i) => ({
 <template>
   <div>
     <!-- Hero -->
-    <!-- El video va arriba, a todo el ancho y en 16:9 sin recortar (cuando estaba a un lado en una caja fija
-         se veía cortado); el texto de bienvenida queda debajo. -->
-    <section class="mx-auto flex max-w-[960px] flex-col gap-[30px] px-[30px] py-[30px] lg:px-[50px]">
-      <div class="order-2 flex min-w-0 flex-col items-start gap-[14px] py-2 text-[16px] text-[var(--color-gris-dk)] [line-height:1.3]">
-        <h1 class="text-[36px] font-bold leading-none text-[var(--color-secundario)]">Bienvenidos a C.A.S.A.</h1>
-        <p class="font-bold">Tu C.A.S.A. está abierta y te da la bienvenida a su primera temporada.</p>
-        <p>C.A.S.A. el primer Programa de Bienestar para cuidadores hispanos a la distancia</p>
-        <p>
-          Aprenderás herramientas prácticas para tu autocuidado, estés donde estés, con nuestra metodología basada en
-          cuatro pilares de la Psicología del cuidado: Comprender, Aprender, Sostener y Aliviar.
-        </p>
-        <p>
-          Ya no estás solo(a). Ahora serás parte de esta comunidad donde todos aprendemos, compartimos y nos cuidamos.
-          Porque amar y cuidar a la distancia sí es posible.
-        </p>
-        <p class="font-bold text-[var(--color-secundario)]">La distancia se mide en kilómetros. El cuidado, en presencia.</p>
-        <p>Comienza contestando el Cuestionario que te indicará en qué nivel de Bienestar estás.</p>
-        <p class="font-bold">Bienvenido(a) a la Primera Temporada. Esta es tu C.A.S.A.</p>
-        <BotonCasa to="/test">Hacer cuestionario de bienestar</BotonCasa>
-      </div>
-
-      <div class="relative order-1 flex aspect-video min-w-0 items-center justify-center overflow-hidden rounded-[30px]">
+    <!-- Reunión del 25 nov 2026: video más pequeño y texto al lado, en dos columnas (en el celular,
+         el video arriba y el texto debajo). Texto de bienvenida del Word del 28 nov: el título va
+         grande y el resto en letra más pequeña, como sugirió el cliente para que no se vea tan largo. -->
+    <section class="grid items-start gap-[30px] px-[30px] py-[30px] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:px-[50px]">
+      <div class="relative flex aspect-video min-w-0 items-center justify-center overflow-hidden rounded-[30px] lg:sticky lg:top-[20px]">
         <!-- El <video> vive siempre en la página (solo metadatos hasta el clic) para que, al
              tocar play, el arranque sea inmediato; al acercar el puntero se pide que precargue. -->
         <video
@@ -119,6 +102,27 @@ const videosTemporada1 = VIDEOS.map((video, i) => ({
           </button>
         </template>
       </div>
+
+      <div class="flex min-w-0 flex-col items-start gap-[12px] text-[15px] text-[var(--color-gris-dk)] [line-height:1.4]">
+        <h1 class="text-[36px] font-bold leading-none text-[var(--color-secundario)]">Bienvenidos a C.A.S.A.</h1>
+        <p class="text-[18px] font-bold text-[var(--color-secundario)] [line-height:1.25]">Bien-estar para quienes cuidan a sus padres a distancia.</p>
+        <p>
+          C.A.S.A. es el primer programa de bien-estar en español creado para quienes viven en el extranjero, lejos de sus
+          padres o familiares mayores en Latinoamérica.
+        </p>
+        <p>
+          Un programa pensado para cuidadores familiares a distancia que desean seguir presentes en la vida de sus seres
+          queridos, acompañarlos y cuidarlos, sin descuidar su propia vida.
+        </p>
+        <p>
+          A través de nuestros cuatro pilares de la psicología del cuidado: Comprender, Acompañar, Sostener y Aliviar, te
+          ayudamos a afrontar la culpa, los conflictos familiares, el estrés y los desafíos emocionales de cuidar desde otro país.
+        </p>
+        <p class="font-bold text-[var(--color-secundario)]">Porque amar y cuidar a la distancia sí es posible.</p>
+        <p>Descubre ahora cómo te sientes frente al cuidado a distancia respondiendo nuestro Cuestionario de Bienestar C.A.S.A.</p>
+        <p class="font-bold">Vive y cuida en bien-estar. Esta es tu C.A.S.A.</p>
+        <BotonCasa to="/test">Hacer cuestionario de bienestar</BotonCasa>
+      </div>
     </section>
 
     <!-- Primera temporada -->
@@ -139,16 +143,18 @@ const videosTemporada1 = VIDEOS.map((video, i) => ({
     <!-- Prensa -->
     <section class="flex flex-col gap-[18px] border-t border-[#dcdcdc] px-[30px] py-[50px]">
       <h2 class="text-[24px] font-bold leading-none text-[var(--color-secundario)]">Prensa</h2>
-      <div class="grid gap-[40px] md:grid-cols-2">
-        <VideoCard
-          v-for="entrada in PRENSA"
-          :key="entrada.titulo"
-          :titulo="entrada.titulo"
-          :descripcion="entrada.descripcion"
-          :imagen="entrada.imagen"
-          to="/prensa"
-          texto-boton="Conoce más"
-        />
+      <div class="grid items-stretch gap-[40px] sm:grid-cols-2 2xl:grid-cols-4">
+        <div v-for="entrada in PRENSA" :key="entrada.titulo" class="flex">
+          <VideoCard
+            :titulo="entrada.titulo"
+            :descripcion="entrada.descripcion"
+            :imagen="entrada.imagen"
+            :href="entrada.url"
+            :to="entrada.url ? undefined : '/prensa'"
+            texto-boton="Ver entrevista"
+            completa
+          />
+        </div>
       </div>
     </section>
 
@@ -195,7 +201,8 @@ const videosTemporada1 = VIDEOS.map((video, i) => ({
           <li><strong>Oscar Javier Avila.</strong> Diseñador gráfico encargado de crear la imagen del proyecto.</li>
           <li><strong>Alejandra Sánchez.</strong> Diseñadora interactiva, creó las animaciones y el material gráfico del programa.</li>
         </ul>
-        <p>Y otro grupo importante de profesionales del desarrollo interactivo y la producción audiovisual, como David Angel y Andrés Hernandez.</p>
+        <p>Y otro grupo importante de profesionales del desarrollo interactivo y la producción audiovisual, como <strong>David Ángel</strong> y <strong>Andrés Hernández</strong>.</p>
+        <BotonCasa to="/quienes-somos">Conoce más</BotonCasa>
       </div>
     </section>
 
