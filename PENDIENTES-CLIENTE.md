@@ -30,3 +30,18 @@ Salen del Word "INSCRIBETE 100 usuarios y VIP" (2 oct 2026).
     al correo; pedirlos para comparar.
 12. **Fotos finales de los libros**: el correo del 5 oct dice "adjuntas" pero no venían; se mantienen las del 29 sep (de WhatsApp).
 13. **URLs de las librerías** (Colombia, Ecuador, USA y E-Book) siguen sin enlace.
+
+## Del Word del 28 nov y la reunión del 25 nov (aplicado el 1 dic 2026)
+
+14. **ACOMPAÑAR vs APRENDER, otra vez.** La bienvenida y las FAQ nuevas dicen "Comprender, Acompañar, Sostener y
+    Aliviar"; las tarjetas, el certificado y Quiénes somos dicen APRENDER. Se publicó cada texto como lo escribió el
+    cliente: falta decidir uno y unificar.
+15. **Política de Privacidad.** El punto 10 de los Términos remite a una "Política de Privacidad independiente" que no
+    existe. Tampoco menciona el uso de los datos de los referidos (compromiso de Fernando en la reunión).
+16. **Términos "para revisión jurídica".** Se publicaron tal cual (versión 28 nov). Si el abogado los cambia, reemplazar
+    `app/data/terminos.ts`.
+17. **Redes en el home de ASPP.** Para mostrar la última publicación de Instagram falta crear el feed gratis en
+    behold.so con la cuenta @papademispapas (o mandar la URL del post); LinkedIn solo admite pegar el enlace de
+    "Insertar" de cada publicación. Se configura en `ahorasoypapademispapas/app/data/redes.ts`.
+18. **Prensa de C.A.S.A.:** fechas de emisión de Así veo las cosas, Telemundo, Despierta América y VIX para ordenarlas;
+    por ahora van en el orden del Word.
