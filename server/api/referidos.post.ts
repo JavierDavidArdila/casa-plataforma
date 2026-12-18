@@ -2,13 +2,16 @@
 // Desde el 1 dic 2026 (reunión del 25 nov) ya no se piden nombre, apellido ni países de quien
 // refiere: se toman de su registro. Los tres referidos son obligatorios, el celular lleva
 // indicativo y hay que aceptar el tratamiento de datos. A los primeros 100 no se les pregunta
-// cómo llegaron: se sabe por `acceso_gratis`. Solo se guardan; no se envía correo a los referidos.
+// cómo llegaron: se sabe por `acceso_gratis`. Desde el 18 dic 2026 a cada referido le llega una invitación
+// por correo (server/utils/invitaciones.ts); si el envío falla, el formulario igual queda guardado.
 // Un usuario tiene un solo envío: si vuelve a enviar, reemplaza el anterior.
 
 import { pareceCodigoAcceso, formatearCodigoAcceso, normalizarCodigoAcceso } from '../../shared/utils/codigo-acceso'
 import { COOKIE_SESION, obtenerUsuarioDeSesion } from '../utils/auth'
+import { invitarReferidos } from '../utils/invitaciones'
+import type { EnvCorreo } from '../utils/correo'
 
-interface CloudflareEnv {
+interface CloudflareEnv extends EnvCorreo {
   DB: D1Database
 }
 
@@ -103,5 +106,15 @@ export default defineEventHandler(async (event) => {
     )
   )
 
-  return { ok: true }
+  // Invitación por correo a los tres referidos. No bloquea: si falla, queda el error para verlo en /admin.
+  let invitaciones = 0
+  try {
+    const { results } = await db.prepare('SELECT id FROM referidos WHERE envio_id = ?').bind(envioId).all<{ id: number }>()
+    const r = await invitarReferidos(env, String(useRuntimeConfig(event).public.siteUrl), results.map((f) => f.id))
+    invitaciones = r.enviadas
+  } catch (e) {
+    console.error('Error enviando las invitaciones a los referidos (¿falta migrations/0012?):', e)
+  }
+
+  return { ok: true, invitaciones }
 })

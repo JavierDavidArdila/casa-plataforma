@@ -1,16 +1,11 @@
 // Reporte de administración (reunión del 25 nov 2026: "un enlace para ver las respuestas del
 // cuestionario"). Protegido con el secreto ADMIN_CLAVE del Worker, que viaja en la cabecera
 // X-Admin-Clave (nunca en la URL, para que no quede en historiales ni logs).
+import { claveAdminValida } from '../../utils/admin'
+
 interface EnvAdmin {
   DB: D1Database
   ADMIN_CLAVE?: string
-}
-
-function igualSeguro(a: string, b: string) {
-  if (a.length !== b.length) return false
-  let diff = 0
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i)
-  return diff === 0
 }
 
 const CONSULTAS = {
@@ -23,8 +18,8 @@ const CONSULTAS = {
       c.que_sirvio, c.que_profundizar, c.otro_tema
     FROM comparte_respuestas c LEFT JOIN usuarios u ON u.id = c.usuario_id
     ORDER BY c.id DESC LIMIT 2000`,
-  referidos: `SELECT e.creado_en AS fecha, u.nombre AS refiere_nombre, u.apellido AS refiere_apellido, u.email AS refiere_email,
-      e.como_llegaste, e.clave_acceso, r.posicion, r.nombre, r.apellido, r.email, r.celular
+  referidos: `SELECT r.id, e.creado_en AS fecha, u.nombre AS refiere_nombre, u.apellido AS refiere_apellido, u.email AS refiere_email,
+      e.como_llegaste, e.clave_acceso, r.posicion, r.nombre, r.apellido, r.email, r.celular, r.invitado_en, r.invitacion_error
     FROM referidos r JOIN referidos_envios e ON e.id = r.envio_id LEFT JOIN usuarios u ON u.id = r.usuario_id
     ORDER BY e.id DESC, r.posicion LIMIT 3000`,
   opiniones: `SELECT o.*, u.nombre, u.email FROM opiniones_acceso o LEFT JOIN usuarios u ON u.id = o.usuario_id
@@ -40,7 +35,7 @@ export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'X-Robots-Tag', 'noindex')
   if (!env?.ADMIN_CLAVE) throw createError({ statusCode: 503, statusMessage: 'El reporte no está configurado (falta ADMIN_CLAVE).' })
   const clave = getRequestHeader(event, 'x-admin-clave') ?? ''
-  if (!igualSeguro(clave, env.ADMIN_CLAVE)) throw createError({ statusCode: 401, statusMessage: 'Clave incorrecta' })
+  if (!claveAdminValida(clave, env.ADMIN_CLAVE)) throw createError({ statusCode: 401, statusMessage: 'Clave incorrecta' })
 
   const tabla = String(getQuery(event).tabla ?? 'cuestionario') as keyof typeof CONSULTAS
   if (!(tabla in CONSULTAS)) throw createError({ statusCode: 400, statusMessage: 'Tabla desconocida' })

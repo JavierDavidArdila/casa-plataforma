@@ -76,6 +76,40 @@ function csv() {
   guardarBlob(new Blob(['﻿' + lineas.join('\r\n')], { type: 'text/csv;charset=utf-8' }), `casa-${tabla.value}-${new Date().toISOString().slice(0, 10)}.csv`)
 }
 
+// Referidos: invitación por correo (server/api/admin/invitar.post.ts).
+const enviandoInvitacion = ref<number | 'todos' | null>(null)
+const avisoInvitacion = ref<string | null>(null)
+const pendientes = computed(() => (tabla.value === 'referidos' ? filas.value.filter((f) => !f.invitado_en).length : 0))
+
+async function invitar(ids: number[] | 'pendientes', reenviar = false) {
+  const cuantos = ids === 'pendientes' ? pendientes.value : ids.length
+  const pregunta = ids === 'pendientes'
+    ? `¿Enviar la invitación por correo a ${cuantos} referido(s) que aún no la tienen?`
+    : reenviar ? '¿Volver a enviar la invitación a este referido?' : '¿Enviar la invitación por correo a este referido?'
+  if (!cuantos || !confirm(pregunta)) return
+  enviandoInvitacion.value = ids === 'pendientes' ? 'todos' : ids[0]!
+  avisoInvitacion.value = null
+  try {
+    const r = await $fetch<{ enviadas: number; fallidas: number; omitidas: number; errores: { email: string; error: string }[] }>('/api/admin/invitar', {
+      method: 'POST',
+      headers: { 'x-admin-clave': clave.value },
+      body: ids === 'pendientes' ? { pendientes: true } : { ids, reenviar },
+    })
+    avisoInvitacion.value = `Invitaciones enviadas: ${r.enviadas}.` + (r.fallidas ? ` Fallaron ${r.fallidas}: ${r.errores.map((e) => e.email).join(', ')}.` : '')
+    await cargar()
+  } catch (e) {
+    avisoInvitacion.value = (e as { statusMessage?: string }).statusMessage || 'No se pudo enviar la invitación.'
+  } finally {
+    enviandoInvitacion.value = null
+  }
+}
+
+function fechaColombia(v: unknown) {
+  if (!v) return ''
+  const d = new Date(String(v).replace(' ', 'T') + 'Z')
+  return isNaN(d.getTime()) ? String(v) : d.toLocaleString('es-CO', { timeZone: 'America/Bogota', dateStyle: 'medium', timeStyle: 'short' })
+}
+
 onMounted(() => {
   const guardada = sessionStorage.getItem('casa-admin')
   if (guardada) {
@@ -115,25 +149,50 @@ onMounted(() => {
       <div class="mb-[14px] flex flex-wrap items-center gap-[12px]">
         <input v-model="filtro" type="search" placeholder="Filtrar (nombre, email, texto…)" class="w-[320px] max-w-full rounded-[10px] border border-[var(--color-gris-md)] bg-white px-[12px] py-[8px]" />
         <span>{{ visibles.length }} de {{ filas.length }} filas</span>
-        <button type="button" class="rounded-[10px] bg-[var(--color-primario)] px-[14px] py-[8px] font-bold text-white" :disabled="!filas.length" @click="csv">Descargar CSV (Excel)</button>
+        <button type="button" class="rounded-[10px] bg-[var(--color-primario)] px-[14px] py-[8px] font-bold text-white" :disabled="!filas.length" @click="csv">Descargar Excel (CSV)</button>
+        <button
+          v-if="tabla === 'referidos'"
+          type="button"
+          class="rounded-[10px] bg-[var(--color-secundario)] px-[14px] py-[8px] font-bold text-white disabled:opacity-50"
+          :disabled="!pendientes || enviandoInvitacion !== null"
+          @click="invitar('pendientes')"
+        >
+          {{ enviandoInvitacion === 'todos' ? 'Enviando…' : `Enviar invitación a pendientes (${pendientes})` }}
+        </button>
         <button type="button" class="text-[var(--color-secundario)] underline" @click="cargar">Actualizar</button>
         <span v-if="cargando">Cargando…</span>
         <span v-if="error" class="font-semibold text-[#c0392b]">{{ error }}</span>
       </div>
 
+      <p v-if="avisoInvitacion" class="mb-[14px] rounded-[10px] bg-white px-[14px] py-[10px] font-semibold text-[var(--color-secundario)]">{{ avisoInvitacion }}</p>
+
       <div class="overflow-auto rounded-[14px] bg-white">
         <table class="min-w-full border-collapse">
           <thead class="sticky top-0 bg-[var(--color-terciario)] text-left text-white">
             <tr>
+              <th v-if="tabla === 'referidos'" class="min-w-[150px] px-[10px] py-[8px] align-bottom text-[12px] font-semibold">Invitación</th>
               <th v-for="c in columnas" :key="c" class="min-w-[120px] max-w-[260px] px-[10px] py-[8px] align-bottom text-[12px] font-semibold">{{ encabezado(c) }}</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="(fila, i) in visibles" :key="i" class="border-t border-[#eee] align-top odd:bg-[#fafafa]">
+              <td v-if="tabla === 'referidos'" class="px-[10px] py-[6px]">
+                <span v-if="fila.invitado_en" class="block text-[12px] font-semibold text-[#2e7d32]">✓ Enviada {{ fechaColombia(fila.invitado_en) }}</span>
+                <span v-else-if="fila.invitacion_error" class="block text-[12px] font-semibold text-[#c0392b]">Falló el envío</span>
+                <span v-else class="block text-[12px] text-[var(--color-gris-md)]">Pendiente</span>
+                <button
+                  type="button"
+                  class="mt-[4px] rounded-[8px] border border-[var(--color-secundario)] px-[10px] py-[4px] text-[12px] font-semibold text-[var(--color-secundario)] disabled:opacity-50"
+                  :disabled="enviandoInvitacion !== null"
+                  @click="invitar([Number(fila.id)], Boolean(fila.invitado_en))"
+                >
+                  {{ enviandoInvitacion === Number(fila.id) ? 'Enviando…' : fila.invitado_en ? 'Reenviar' : 'Enviar invitación' }}
+                </button>
+              </td>
               <td v-for="c in columnas" :key="c" class="max-w-[360px] whitespace-pre-wrap break-words px-[10px] py-[6px]">{{ fila[c] ?? '' }}</td>
             </tr>
             <tr v-if="!visibles.length">
-              <td :colspan="columnas.length || 1" class="px-[10px] py-[20px] text-center">Sin datos.</td>
+              <td :colspan="(columnas.length || 1) + (tabla === 'referidos' ? 1 : 0)" class="px-[10px] py-[20px] text-center">Sin datos.</td>
             </tr>
           </tbody>
         </table>
